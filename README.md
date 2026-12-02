@@ -44,6 +44,7 @@
 | 프론트엔드 | React 19, TypeScript, Vite, TanStack Query, Tailwind CSS 4, PWA |
 | 테스트 | JUnit 5, Testcontainers (실제 PostgreSQL·Redis·SeaweedFS), Playwright E2E |
 | CI | GitHub Actions (백엔드 테스트, 웹 타입 검사·빌드, E2E) |
+| 배포 | Vercel(웹) · Render(백엔드 Docker, Key Value) · Supabase(PostgreSQL, Storage) · Brevo(메일) — [배포 가이드](docs/deploy.md) |
 
 ## 구조
 

@@ -1,0 +1,73 @@
+# Render 블루프린트: 백엔드(Docker)와 Redis(Key Value)를 함께 만든다.
+# Render 대시보드 → New → Blueprint → 이 저장소를 고르면 아래대로 만들어진다.
+# sync: false 인 값은 처음 만들 때 대시보드에서 직접 넣는다 (비밀값을 저장소에 두지 않기 위해).
+services:
+  - type: web
+    name: habitcrew-api
+    runtime: docker
+    plan: free
+    # Supabase 프로젝트와 같은 지역 (한국에서 가까운 싱가포르)
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    # GitHub Actions CI가 통과한 커밋만 배포한다
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: habitcrew-redis
+          property: connectionString
+      # Render가 무작위 값을 만들어 넣는다
+      - key: JWT_SECRET
+        generateValue: true
+      # Supabase → Connect → Session pooler (Transaction pooler는 정산 잠금 때문에 쓰지 않는다)
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Supabase → Storage → S3 Connection
+      - key: STORAGE_ENDPOINT
+        sync: false
+      - key: STORAGE_REGION
+        sync: false
+      - key: STORAGE_BUCKET
+        value: habitcrew-photos
+      - key: STORAGE_ACCESS_KEY
+        sync: false
+      - key: STORAGE_SECRET_KEY
+        sync: false
+      # Vercel 주소 (예: https://habitcrew.vercel.app)
+      - key: WEB_BASE_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      # 메일: Brevo HTTP API (무료 서버는 SMTP 포트가 막혀 있을 수 있다)
+      - key: MAIL_PROVIDER
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      # Brevo에서 인증한 보내는 주소. 예: HabitCrew <you@gmail.com>
+      - key: MAIL_FROM
+        sync: false
+      # 푸시 서버가 문제가 있을 때 연락할 주소. 예: mailto:you@gmail.com
+      - key: VAPID_SUBJECT
+        sync: false
+
+  - type: keyvalue
+    name: habitcrew-redis
+    plan: free
+    region: singapore
+    # 같은 Render 안(백엔드)에서만 접속할 수 있게 외부 접속은 막는다
+    ipAllowList: []
+    # 메모리가 차면 오래 안 쓴 키부터 지운다 (무료 25MB). 리프레시 토큰이 지워지면 다시 로그인하면 된다
+    maxmemoryPolicy: allkeys-lru

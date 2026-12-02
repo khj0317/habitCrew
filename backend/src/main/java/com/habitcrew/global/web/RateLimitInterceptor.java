@@ -26,11 +26,13 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     private final StringRedisTemplate redis;
     private final Clock clock;
     private final boolean enabled;
+    private final ClientIp clientIp;
 
-    public RateLimitInterceptor(StringRedisTemplate redis, Clock clock,
+    public RateLimitInterceptor(StringRedisTemplate redis, Clock clock, ClientIp clientIp,
                                 @Value("${habitcrew.rate-limit.enabled:true}") boolean enabled) {
         this.redis = redis;
         this.clock = clock;
+        this.clientIp = clientIp;
         this.enabled = enabled;
     }
 
@@ -59,11 +61,11 @@ public class RateLimitInterceptor implements HandlerInterceptor {
         return true;
     }
 
-    private static String who(HttpServletRequest request) {
+    private String who(HttpServletRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
             return "user:" + auth.getName();
         }
-        return "ip:" + request.getRemoteAddr();
+        return "ip:" + clientIp.of(request);
     }
 }

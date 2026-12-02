@@ -2,6 +2,7 @@ package com.habitcrew.global.mail;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Component;
 /** SMTP로 메일을 보낸다 (로컬은 Mailpit, 배포 시 실제 메일 서버) */
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "habitcrew.mail.provider", havingValue = "smtp", matchIfMissing = true)
 public class SmtpMailer implements Mailer {
 
     private final JavaMailSender sender;

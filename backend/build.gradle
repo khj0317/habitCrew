@@ -73,3 +73,11 @@ tasks.register('benchmark', Test) {
 tasks.named('bootRun') {
 	systemProperty 'spring.profiles.active', 'local'
 }
+
+// 배포 이미지에는 실행 가능한 jar 하나만 있으면 된다 (-plain.jar를 만들지 않아 Dockerfile에서 이름이 하나로 정해진다)
+tasks.named('jar') {
+	enabled = false
+}
+tasks.named('bootJar') {
+	archiveFileName = 'app.jar'
+}
